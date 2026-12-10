@@ -76,7 +76,7 @@ def evaluate(model, X, y):
 
 
 def train_model(model, Xtr, ytr, Xva, yva, aug=False, seed=0, epochs=None, patience=None,
-                verbose=False):
+                verbose=False, n_classes=C.N_CLASSES):
     """Train with early stopping on validation UAR. Returns (best model, history list)."""
     epochs = epochs or C.EPOCHS
     patience = patience or C.PATIENCE
@@ -86,8 +86,8 @@ def train_model(model, Xtr, ytr, Xva, yva, aug=False, seed=0, epochs=None, patie
     Xt = torch.from_numpy(Xtr).to(dev)
     yt = torch.from_numpy(ytr).long().to(dev)
 
-    counts = np.bincount(ytr, minlength=C.N_CLASSES)
-    weights = len(ytr) / (C.N_CLASSES * np.maximum(counts, 1))  # rarer class -> larger weight
+    counts = np.bincount(ytr, minlength=n_classes)
+    weights = len(ytr) / (n_classes * np.maximum(counts, 1))  # rarer class -> larger weight
     loss_fn = torch.nn.CrossEntropyLoss(weight=torch.tensor(weights, dtype=torch.float32, device=dev))
     opt = torch.optim.AdamW(model.parameters(), lr=C.LR, weight_decay=C.WEIGHT_DECAY)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
