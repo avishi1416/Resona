@@ -3,7 +3,7 @@
 | Stage | What | Status |
 |---|---|---|
 | 1 | Data discovery, actor split, log-mel features (`resona/data.py`, `resona/features.py`) | done, tested on fake wavs |
-| 2 | Training framework (`train.py`, `augment.py`) | todo |
+| 2 | Training framework (`train.py`, `augment.py`) | done, tested |
 | 3 | Classifiers (`models.py`) + baseline | todo |
 | 4 | Conditional DCGAN (`gan.py`) | todo |
 | 5 | Confidence filtering (`filter_gan.py`) | todo |
