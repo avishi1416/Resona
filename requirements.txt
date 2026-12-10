@@ -1,0 +1,14 @@
+# Training pipeline (Kaggle). torch is NOT listed: use Kaggle's preinstalled CUDA build,
+# or locally: pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+scipy
+librosa>=0.10
+soundfile
+scikit-learn
+pandas
+matplotlib
+onnx
+onnxruntime
+onnxscript
+joblib
+pytest

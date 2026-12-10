@@ -1,0 +1,28 @@
+# data and audio (small stats files are allowed via the negations below)
+*.npy
+!demo/model/.gitkeep
+*.npz
+*.wav
+*.mp3
+*.flac
+data/
+work/
+/kaggle/
+# model weights and checkpoints
+*.pt
+*.pth
+*.onnx
+*.ckpt
+checkpoints/
+# secrets
+kaggle.json
+.env
+# python / tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+resona_outputs.zip
