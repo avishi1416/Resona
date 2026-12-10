@@ -1,0 +1,8 @@
+# Demo server (laptop or Hugging Face Space)
+fastapi
+uvicorn
+numpy
+onnxruntime
+# Snapdragon NPU (Windows on Arm): replace "onnxruntime" above with "onnxruntime-qnn"
+# (ARM64 Python 3.11 wheels; do not install both packages in the same environment).
+# Optional, enables panel 04 (Grad-CAM): torch  (CPU build is enough)

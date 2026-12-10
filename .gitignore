@@ -1,5 +1,6 @@
 # data and audio (small stats files are allowed via the negations below)
 *.npy
+demo/model/*
 !demo/model/.gitkeep
 *.npz
 *.wav

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resona — hear what a voice feels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@500;600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Background: three aurora glows + faint sine waves along the bottom -->
+  <svg class="bg" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 900">
+    <defs>
+      <radialGradient id="g1" cx="85%" cy="5%" r="55%"><stop offset="0" class="glow1"/><stop offset="1" class="glow1" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g2" cx="8%" cy="100%" r="50%"><stop offset="0" class="glow2"/><stop offset="1" class="glow2" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g3" cx="95%" cy="100%" r="45%"><stop offset="0" class="glow3"/><stop offset="1" class="glow3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#g1)"/>
+    <rect width="1440" height="900" fill="url(#g2)"/>
+    <rect width="1440" height="900" fill="url(#g3)"/>
+    <g class="waves" fill="none">
+      <path d="M0 820 C 180 790, 360 850, 540 820 S 900 790, 1080 820 S 1350 850, 1440 820"/>
+      <path d="M0 845 C 200 815, 400 875, 600 845 S 1000 815, 1200 845 S 1400 870, 1440 845"/>
+      <path d="M0 868 C 160 850, 320 890, 480 868 S 800 846, 960 868 S 1280 890, 1440 868"/>
+    </g>
+  </svg>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Resona</h1>
+        <span class="tag">HEAR WHAT A VOICE FEELS</span>
+      </div>
+      <div class="status">
+        <span class="badge" id="device"><span class="dot"></span><span id="deviceText">—</span></span>
+        <span class="latency" id="latency">— ms</span>
+        <label class="theme">Theme
+          <select id="theme" aria-label="Theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 01 SPEAK -->
+      <section class="panel speak">
+        <div class="label">01 — SPEAK</div>
+        <div class="stage">
+          <svg class="ripples" aria-hidden="true" viewBox="-300 -300 600 600">
+            <circle r="110"/><circle r="150"/><circle r="195"/><circle r="245"/><circle r="295"/>
+          </svg>
+          <div class="rings">
+            <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+            <button id="mic" class="mic" aria-label="Start recording" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none"/></svg>
+            </button>
+          </div>
+          <div class="rec" id="rec"><span class="recdot">●</span> REC</div>
+        </div>
+        <canvas id="wave" class="wave" height="56" aria-hidden="true"></canvas>
+        <div class="timecode" id="timecode">00:00 / 00:10</div>
+        <div class="tabs" role="tablist" aria-label="Recording length">
+          <button role="tab" class="tab selected" aria-selected="true" data-len="10">10 S</button>
+          <button role="tab" class="tab" aria-selected="false" data-len="20">20 S</button>
+          <button role="tab" class="tab" aria-selected="false" data-len="30">30 S</button>
+        </div>
+        <div class="processing">
+          <div class="label small">PROCESSING</div>
+          <ol class="steps" id="steps">
+            <li data-step="capture"><span class="bar"></span>CAPTURE</li>
+            <li data-step="spectrogram"><span class="bar"></span>SPECTROGRAM</li>
+            <li data-step="model"><span class="bar"></span>MODEL</li>
+            <li data-step="verdict"><span class="bar"></span>VERDICT</li>
+          </ol>
+        </div>
+        <p class="note">Up to 30 s, listened to in 3-second windows and averaged.</p>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+
+      <div class="right">
+        <section class="panel results">
+          <div class="verdict">
+            <div class="label">02 — VERDICT</div>
+            <div class="ringwrap">
+              <svg class="tube" viewBox="0 0 160 160" aria-hidden="true">
+                <defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+                <circle class="track" cx="80" cy="80" r="60"/>
+                <circle class="arc glow" id="arcGlow" cx="80" cy="80" r="60" filter="url(#soft)"/>
+                <circle class="arc" id="arc" cx="80" cy="80" r="60"/>
+                <circle class="arc shine" id="arcShine" cx="80" cy="80" r="63"/>
+              </svg>
+              <div class="ringtext">
+                <span class="pct" id="pct">—</span>
+                <span class="conf">CONFIDENCE</span>
+              </div>
+            </div>
+            <div class="emotion" id="emotion" aria-live="polite">—</div>
+          </div>
+          <div class="all">
+            <div class="label">03 — ALL EMOTIONS</div>
+            <ul class="bars" id="bars"></ul>
+          </div>
+        </section>
+
+        <section class="panel listen" id="listen">
+          <div class="label">04 — WHERE THE MODEL LISTENED</div>
+          <div class="heat" id="heat" aria-label="Grad-CAM over the first 3 seconds"></div>
+          <div class="axis"><span>0.0 S</span><span>3.0 S</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
