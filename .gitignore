@@ -26,3 +26,6 @@ venv/
 env/
 .ipynb_checkpoints/
 resona_outputs.zip
+export/
+results/histories/
+fake_input/

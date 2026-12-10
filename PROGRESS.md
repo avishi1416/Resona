@@ -7,8 +7,8 @@
 | 3 | Classifiers (`models.py`) + baseline (`experiment.run_baseline`) | done, tested. Params: MLP 67k, CNN 242k, CRNN-LSTM 748k, CRNN-GRU 584k, Transformer 423k |
 | 4 | Conditional DCGAN (`gan.py`), one GAN per fraction | done, tested |
 | 5 | Confidence filtering, threshold on validation, real-vs-fake check (`filter_gan.py`) | done, tested |
-| 6 | Main experiment (`experiment.py`) | todo |
-| 7 | Analysis, Grad-CAM, ONNX export | todo |
+| 6 | Main grid (72 runs, resumable, 11 h time guard) + Tables 2, 3, energy confusion (`experiment.py`) | done, tested |
+| 7 | Figures + RESULTS.md (`analysis.py`), Grad-CAM (`gradcam.py`), ONNX export with parity check (`export.py`), `run_all.py` | done; FAST_DEBUG end-to-end on fake data: 4.5 min on this CPU |
 | 8 | Kaggle notebook | todo |
 | 9 | Demo | todo |
 | 10 | Documentation | todo |

@@ -46,8 +46,8 @@ SPLIT_SIZES = (64, 13, 14)  # train / val / test actors
 LR = 1e-3
 WEIGHT_DECAY = 1e-4
 BATCH = 32
-EPOCHS = 2 if FAST_DEBUG else 40
-PATIENCE = 2 if FAST_DEBUG else 8
+EPOCHS = 1 if FAST_DEBUG else 40
+PATIENCE = 1 if FAST_DEBUG else 8
 FRACTIONS = (0.25, 0.5, 1.0)
 FRACTION_SEED = 42
 
@@ -56,7 +56,7 @@ LATENT = 100
 GAN_LR = 2e-4
 GAN_BETAS = (0.5, 0.999)
 GAN_BATCH = 64
-GAN_EPOCHS = 2 if FAST_DEBUG else 150
+GAN_EPOCHS = 1 if FAST_DEBUG else 150
 
 # Confidence filtering
 THRESHOLDS = (0.6, 0.7, 0.8)
