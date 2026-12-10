@@ -11,10 +11,15 @@
 | 7 | Figures + RESULTS.md (`analysis.py`), Grad-CAM (`gradcam.py`), ONNX export with parity check (`export.py`), `run_all.py` | done; FAST_DEBUG end-to-end on fake data: 4.5 min on this CPU |
 | 8 | Kaggle notebook (`notebooks/resona_kaggle.ipynb`) | done; cells syntax-checked locally, needs the real Kaggle run |
 | 9 | Demo: FastAPI + numpy features (match librosa to 4e-6 dB), QNN→ORT CPU→PyTorch backends, Grad-CAM, design per spec; Dockerfile for HF Spaces | done; tested with dummy model, screenshots checked dark/light/phone. design/ screenshots were not in the repo, so built from the written spec |
-| 10 | Documentation | todo |
+| 10 | README.md (mermaid diagram, Kaggle steps, limitations, future work), docs/VIVA_NOTES.md (25 questions) | done |
 
 ## Notes
 - Local machine blocks the `soxr` DLL (Windows Application Control). Resampling uses scipy
   polyphase (`res_type="polyphase"`) and `features.py` registers a stand-in `soxr` module if the
   real one cannot load. No effect on Kaggle.
 - Local tests: `python -m pytest -q tests` (fake CREMA-D/RAVDESS wavs, FAST_DEBUG).
+
+## Next (needs you)
+1. Run `notebooks/resona_kaggle.ipynb` on Kaggle (see README "Run the experiments on Kaggle").
+2. Unzip `resona_outputs.zip` into the repo root (fills RESULTS.md, results/, export/), commit RESULTS.md and results/.
+3. Copy `export/*` into `demo/model/` and run the demo.
