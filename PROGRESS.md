@@ -9,7 +9,7 @@
 | 5 | Confidence filtering, threshold on validation, real-vs-fake check (`filter_gan.py`) | done, tested |
 | 6 | Main grid (72 runs, resumable, 11 h time guard) + Tables 2, 3, energy confusion (`experiment.py`) | done, tested |
 | 7 | Figures + RESULTS.md (`analysis.py`), Grad-CAM (`gradcam.py`), ONNX export with parity check (`export.py`), `run_all.py` | done; FAST_DEBUG end-to-end on fake data: 4.5 min on this CPU |
-| 8 | Kaggle notebook | todo |
+| 8 | Kaggle notebook (`notebooks/resona_kaggle.ipynb`) | done; cells syntax-checked locally, needs the real Kaggle run |
 | 9 | Demo | todo |
 | 10 | Documentation | todo |
 

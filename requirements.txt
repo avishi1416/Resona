@@ -9,6 +9,5 @@ pandas
 matplotlib
 onnx
 onnxruntime
-onnxscript
 joblib
 pytest
