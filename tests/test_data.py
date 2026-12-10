@@ -34,8 +34,8 @@ def test_build_outputs(built_data):
         actors[name] = set(a.tolist())
     assert not (actors["train"] & actors["val"] or actors["train"] & actors["test"]
                 or actors["val"] & actors["test"])
-    # 4 fake RAVDESS actors x 6 kept emotions x 2 reps; calm/surprised/video/duplicates dropped
-    assert len(data.load("ravdess")[1]) == 48
+    # 2 fake RAVDESS actors x 6 kept emotions x 2 reps; calm/surprised/video/duplicates dropped
+    assert len(data.load("ravdess")[1]) == 24
     stats = np.load(out / "norm_stats.npy")
     assert stats.shape == (2, C.N_MELS)
     Xn = data.load("train")[0]

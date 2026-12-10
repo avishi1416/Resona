@@ -152,7 +152,7 @@ def normalise(X, stats):
 
 # ---------- fake datasets so the pipeline can be tested without the real audio ----------
 
-def make_fake_dataset(root, n_crema_actors=14, n_rav_actors=4, seed=0):
+def make_fake_dataset(root, n_crema_actors=10, n_rav_actors=2, seed=0):
     """Write tiny fake CREMA-D and RAVDESS wav files with real-looking names.
 
     Each emotion gets a different tone pitch plus noise, so models can learn something.
@@ -173,7 +173,7 @@ def make_fake_dataset(root, n_crema_actors=14, n_rav_actors=4, seed=0):
     crema_dir.mkdir(parents=True, exist_ok=True)
     for a in range(1001, 1001 + n_crema_actors):
         for label, code in enumerate(codes):
-            for sent in ("DFA", "IEO", "TIE"):
+            for sent in ("DFA", "IEO"):
                 sf.write(crema_dir / f"{a}_{sent}_{code}_XX.wav",
                          tone(label, 16000, rng.uniform(1.5, 3.5)), 16000)
 
