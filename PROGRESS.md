@@ -23,6 +23,11 @@
 - Outputs unzipped; export/ copied to demo/model/; demo serves the real CNN (ONNX Runtime CPU).
 - runs.csv was not saved by the session; 72 grid runs recovered from the notebook log (`resona/final_results.py`). Per-emotion grid data lost: no Table 3 / energy confusion.
 
+## Demo robustness + public deployment (2026-12-11): done
+- Bug: demo said "disgust" for almost everything. Cause: room echo (-> disgust) and noise (-> sad/fear) on laptop mics; model only saw studio audio.
+- Fix: `resona/robust_demo.py` fine-tunes the demo CNN with a random mic simulator (train actors; early stop on val actors). Test actors: clean 46.0 -> 59.9 UAR, simulated mic 29.0 -> 51.6. Research results untouched.
+- Deployed free as a Hugging Face static Space (Docker Spaces need PRO): https://avishimehrotra-resona.static.hf.space . Model runs in the browser (ONNX Runtime Web, `demo/static/browser_model.js`); JS features tested against Python.
+
 ## Old next steps (done)
 1. Run `notebooks/resona_kaggle.ipynb` on Kaggle (see README "Run the experiments on Kaggle").
 2. Unzip `resona_outputs.zip` into the repo root (fills RESULTS.md, results/, export/), commit RESULTS.md and results/.

@@ -41,7 +41,10 @@ function setSteps(state) {  // state: {capture: "done"|"active"|"", ...}
   document.querySelectorAll("#steps li").forEach((li) => { li.className = state[li.dataset.step] || ""; });
 }
 
-fetch("/api/info").then((r) => r.json()).then((i) => setDevice(i.device)).catch(() => {});
+// Static build (Hugging Face static Space): the model runs in the browser, see browser_model.js.
+const BROWSER = typeof window.ResonaBrowser !== "undefined";
+if (BROWSER) setDevice("BROWSER");
+else fetch("/api/info").then((r) => r.json()).then((i) => setDevice(i.device)).catch(() => {});
 function setDevice(d) {
   $("deviceText").textContent = d || "NO MODEL";
   $("device").classList.toggle("npu", d === "NPU");
@@ -127,9 +130,13 @@ async function stop() {
   const pcm16k = await resample(trimmed, sr, 16000);
   setSteps({ capture: "done", spectrogram: "done", model: "active" });
   try {
-    const res = await fetch("/predict", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(pcm16k, 16000) });
-    const out = await res.json();
-    if (!res.ok) throw new Error(out.detail || res.statusText);
+    let out;
+    if (BROWSER) out = await window.ResonaBrowser.predict(pcm16k);
+    else {
+      const res = await fetch("/predict", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: encodeWav(pcm16k, 16000) });
+      out = await res.json();
+      if (!res.ok) throw new Error(out.detail || res.statusText);
+    }
     setSteps({ capture: "done", spectrogram: "done", model: "done", verdict: "active" });
     show(out);
     setSteps({ capture: "done", spectrogram: "done", model: "done", verdict: "done" });

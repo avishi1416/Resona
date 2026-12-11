@@ -8,6 +8,9 @@ are used for training, a classifier checks them, and only samples it recognises 
 their intended emotion are kept. The best CNN is exported to ONNX and runs in a small web demo,
 on a Snapdragon laptop NPU when one is available.
 
+**Try it live: https://avishimehrotra-resona.static.hf.space** (runs in your browser; the audio
+never leaves your device).
+
 ## Research gap
 
 Earlier conditional-GAN augmentation studies for speech emotion recognition usually:
@@ -71,7 +74,13 @@ To check everything works before the long run, set `FAST_DEBUG = True` in the se
 
 ## Run the demo
 
-See [`demo/README.md`](demo/README.md). In short: copy the files from `export/` into
+Live version: https://avishimehrotra-resona.static.hf.space (Hugging Face static Space,
+deployed with `python demo/deploy_space.py`). The demo uses a copy of the CNN fine-tuned to be
+robust to real microphones (room echo, noise): 59.9% UAR clean / 51.6% through a simulated laptop
+mic on unseen test actors, versus 46.0% / 29.0% before (`resona/robust_demo.py`, details in
+[`demo/README.md`](demo/README.md)). The research results below are unchanged.
+
+Local version: see [`demo/README.md`](demo/README.md). In short: copy the files from `export/` into
 `demo/model/`, then run `pip install -r requirements-demo.txt` and
 `uvicorn demo.server:app --port 8000`, and open http://localhost:8000.
 The same folder has steps for a free Hugging Face Docker Space.

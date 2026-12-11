@@ -41,3 +41,23 @@ def windows(y):
     """Split audio into 3 s windows. The last partial window is padded (centred, as in training)."""
     n = max(1, int(np.ceil(len(y) / WINDOW)))
     return [fix_length(y[i * WINDOW:(i + 1) * WINDOW]) for i in range(n)]
+
+
+MIN_RMS = 0.003       # about -50 dBFS: quieter than this is treated as "no voice"
+SILENT_RATIO = 0.25   # windows below 25% of the loudest window's RMS (-12 dB) are pauses
+
+
+def prepare(y, mel_fb, stats):
+    """Waveform -> normalised model input (n_windows, 1, 64, 128), or None if there is no voice.
+
+    The model was trained on absolute dB levels, so the loudest window is scaled to the training
+    set's average level and much quieter windows (pauses) are dropped. The server and the
+    robust fine-tuning (resona/robust_demo.py) both use this, so they see identical inputs."""
+    wins = windows(y)
+    rms = np.array([np.sqrt(np.mean(w ** 2)) for w in wins])
+    if rms.max() < MIN_RMS:
+        return None
+    gain_db = stats[0].mean() - log_mel(wins[int(rms.argmax())], mel_fb).mean()
+    wins = [w * 10 ** (gain_db / 20) for w, r in zip(wins, rms) if r >= rms.max() * SILENT_RATIO]
+    X = np.stack([log_mel(w, mel_fb) for w in wins])
+    return ((X - stats[0][:, None]) / stats[1][:, None]).astype(np.float32)[:, None]

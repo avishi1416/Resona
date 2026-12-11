@@ -1,5 +1,11 @@
 # Resona demo
 
+**Live (free, anyone can use it): https://avishimehrotra-resona.static.hf.space**
+(Space page: https://huggingface.co/spaces/avishimehrotra/resona). In the live version the model
+runs in the visitor's browser with ONNX Runtime Web (`static/browser_model.js`), so the audio
+never leaves their device. Grad-CAM (panel 04) needs PyTorch, so it only appears in the local
+server version.
+
 A one-page web app: press the mic, speak for up to 30 s, and the trained CNN shows the emotion,
 the probability of all six emotions, and (if PyTorch is installed) where in the first 3 s the
 model listened (Grad-CAM). Audio is recorded in the browser, converted to 16 kHz WAV, and sent
@@ -29,32 +35,41 @@ QNN NPU, then ONNX Runtime CPU, then PyTorch CPU). For the Grad-CAM panel also r
 
 The page is tiny, so even on CPU a prediction takes well under a second.
 
-**Calibration.** The model was trained on clean studio recordings at fixed levels. The server
-therefore scales each recording to the training set's average loudness, ignores windows that are
-mostly silence, and answers "No voice detected" for near-silent input. The browser's noise
-suppression is on. Speak (rather than sing) close to the mic in a quiet room: the model listens to
-tone of voice, not to the words, and acted speech is all it has heard.
+**Calibration.** The model was trained on clean studio recordings at fixed levels. Each recording
+is scaled to the training set's average loudness, windows that are mostly silence are ignored,
+and near-silent input gets "No voice detected" (`prepare()` in `features.py`, ported 1:1 to
+`static/browser_model.js`; a test checks they match).
 
-## Deploy to a Hugging Face Docker Space (free)
+**Robust to real microphones.** The research CNN collapsed on laptop-mic audio: room echo pushed
+almost every answer to "disgust", background noise to "sad"/"fear". `python -m resona.robust_demo
+<folder with CREMA-D wavs>` fine-tunes it on train-actor clips plus copies passed through a random
+microphone simulator (pauses, cheap-mic band limits, room echo with RT60 0.15-0.9 s, white/pink/
+brown noise at 5-35 dB SNR, random level), with early stopping on validation actors. Scores on the
+14 unseen test actors (UAR, 6 classes, chance = 16.7%):
 
-1. Sign in at https://huggingface.co, then **New → Space**. Pick a name, choose
-   **Docker → Blank** as the SDK, hardware **CPU basic (free)**, then **Create Space**.
-2. Clone the empty Space and copy files into it so it looks like this:
-   ```
-   git clone https://huggingface.co/spaces/<your-user>/<space-name>
-   <space-name>/
-     Dockerfile              <- copy of demo/Dockerfile
-     requirements-demo.txt   <- from the repo root
-     README.md               <- keep the one Hugging Face created (it holds the Space settings)
-     demo/                   <- the whole demo folder, including demo/model/ with your export files
-     resona/                 <- the whole resona package (used for Grad-CAM)
-   ```
-3. Add `app_port: 7860` to the settings block at the top of the Space's README.md (between the
-   `---` lines). 7860 is also Hugging Face's default.
-4. Model files are binary. Hugging Face only accepts them through Git LFS / Xet. Either run
-   `git lfs install` and `git lfs track "*.onnx" "*.pt" "*.npy"` before `git add`, or upload the
-   `demo/model/` files with the Space's web page (**Files → Add file → Upload files**), which
-   handles this for you.
-5. `git add . && git commit -m "Resona demo" && git push`. The Space builds the image (a few
-   minutes, mostly installing torch) and then shows the page. Spaces use `https://`, so the
-   microphone works. Spaces have no NPU, so the badge shows `CPU`.
+| Test audio | Research CNN | Demo CNN (fine-tuned) |
+|---|---|---|
+| Clean | 46.0% | 59.9% |
+| Simulated laptop mic (training-style simulator) | 29.0% | 51.6% |
+| Fixed mic simulation (band-limit + echo + noise) | 39.3% | 57.1% |
+| Echo only | 35.3% | 56.7% |
+
+All six emotions are now predicted through the simulated mic (the research CNN answered "disgust" for
+104 of the 252 test clips through the fixed mic simulation; the demo CNN for 27). Tips: speak (rather than sing) close to the mic and act the emotion clearly; the
+model listens to tone of voice, not words, and has only heard acted English sentences.
+
+## Deploy to a Hugging Face static Space (free)
+
+One command does it (public `https://` link, so the microphone works). Docker Spaces (which
+would run `server.py`) need a paid PRO plan, so the script builds a static site instead and the
+model runs in the browser:
+
+1. Make a free account at https://huggingface.co and create a token with **write** access at
+   https://huggingface.co/settings/tokens.
+2. Log in once: `hf auth login` (paste the token).
+3. From the repo root: `python demo/deploy_space.py` (optional argument: Space name, default `resona`).
+
+The script creates or updates `https://huggingface.co/spaces/<you>/resona` with the page, the
+browser model code and the model files (`resona_cnn.onnx` plus `mel_fb`/`norm_stats` as raw
+float32). The model files go to the Space only, never to GitHub. Re-run it after retraining.
+The `Dockerfile` is kept for anyone with a PRO plan or another Docker host.

@@ -24,13 +24,11 @@ from fastapi.staticfiles import StaticFiles
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))  # so "demo" and "resona" (for Grad-CAM) can be imported
-from demo.features import SR, log_mel, windows  # noqa: E402
+from demo.features import SR, prepare  # noqa: E402
 
 MODEL_DIR = Path(os.environ.get("RESONA_MODEL_DIR", HERE / "model"))
 EMOTIONS = ["anger", "disgust", "fear", "happy", "neutral", "sad"]
 MAX_SECONDS = 30
-MIN_RMS = 0.003       # about -50 dBFS: quieter than this is treated as "no voice"
-SILENT_RATIO = 0.25   # windows below 25% of the loudest window's RMS (-12 dB) are pauses
 
 app = FastAPI(title="Resona")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
@@ -87,19 +85,10 @@ class Model:
             return None
 
     def predict(self, audio):
-        """Calibrated prediction. The model was trained on absolute dB levels, so a quiet laptop mic
-        or long pauses change the answer (silence -> 'sad', faint room noise -> 'disgust'). So:
-        refuse recordings with no voice, scale the loudest window to the training set's average
-        level, and drop windows that are much quieter than it (pauses)."""
-        wins = windows(audio)
-        rms = np.array([np.sqrt(np.mean(w ** 2)) for w in wins])
-        if rms.max() < MIN_RMS:
+        """Calibrated prediction (see demo.features.prepare): no voice -> 422."""
+        X = prepare(audio, self.mel_fb, self.stats)
+        if X is None:
             raise HTTPException(422, "No voice detected. Speak closer to the microphone.")
-        loud = int(rms.argmax())
-        gain_db = self.stats[0].mean() - log_mel(wins[loud], self.mel_fb).mean()
-        wins = [w * 10 ** (gain_db / 20) for w, r in zip(wins, rms) if r >= rms.max() * SILENT_RATIO]
-        X = np.stack([log_mel(w, self.mel_fb) for w in wins])
-        X = ((X - self.stats[0][:, None]) / self.stats[1][:, None]).astype(np.float32)[:, None]
         # one window at a time: the NPU prefers a fixed batch size of 1
         logits = np.concatenate([self.run(X[i:i + 1]) for i in range(len(X))])
         e = np.exp(logits - logits.max(axis=1, keepdims=True))

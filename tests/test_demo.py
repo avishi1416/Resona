@@ -68,3 +68,37 @@ def test_calibration_volume_and_silence(tmp_path):
     with pytest.raises(HTTPException) as e:
         m.predict(np.zeros(16000 * 5, np.float32))
     assert e.value.status_code == 422
+
+
+def test_simulate_mic_gives_valid_inputs():
+    from resona.robust_demo import simulate_mic
+    rng = np.random.default_rng(0)
+    t = np.arange(16000 * 2) / 16000
+    speech = (0.3 * np.sin(2 * np.pi * 220 * t) * (1 + np.sin(2 * np.pi * 3 * t))).astype(np.float32)
+    stats = np.stack([np.full(64, -40.0), np.full(64, 15.0)]).astype(np.float32)
+    mel_fb = np.abs(np.random.default_rng(1).standard_normal((64, 513))).astype(np.float32) * 1e-3
+    for _ in range(5):
+        y = simulate_mic(speech, rng)
+        assert y.dtype == np.float32 and np.isfinite(y).all() and len(y) >= len(speech)
+        X = D.prepare(y, mel_fb, stats)
+        assert X is not None and X.shape[1:] == (1, 64, 128) and np.isfinite(X).all()
+
+
+@pytest.mark.skipif(__import__("shutil").which("node") is None, reason="node not installed")
+def test_browser_features_match_python(tmp_path):
+    """The static site's JavaScript prepare() must give the same model input as demo/features.prepare."""
+    import json
+    import subprocess
+    rng = np.random.default_rng(0)
+    t = np.arange(int(16000 * 4.2)) / 16000
+    y = (0.2 * np.sin(2 * np.pi * 180 * t) * (t < 2.5) + 0.01 * rng.standard_normal(len(t))).astype(np.float32)
+    mel_fb = (np.abs(rng.standard_normal((64, 513))) * 1e-3).astype(np.float32)
+    stats = np.stack([np.linspace(-30, -50, 64), np.linspace(20, 12, 64)]).astype(np.float32)
+    (tmp_path / "in.json").write_text(json.dumps({"y": y.tolist(), "fb": mel_fb.ravel().tolist(), "st": stats.ravel().tolist()}))
+    js = ("const m=require(process.argv[1]),d=require(process.argv[2]);"
+          "const X=m.prepare(Float32Array.from(d.y),Float32Array.from(d.fb),Float32Array.from(d.st));"
+          "console.log(JSON.stringify(X.map(x=>Array.from(x))))")
+    out = subprocess.run(["node", "-e", js, str(D.__file__).replace("features.py", "static/browser_model.js"),
+                          str(tmp_path / "in.json")], capture_output=True, text=True, check=True).stdout
+    ref = D.prepare(y, mel_fb, stats)[:, 0].reshape(len(json.loads(out)), -1)
+    assert np.abs(np.array(json.loads(out)) - ref).max() < 1e-3
