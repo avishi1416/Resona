@@ -1,0 +1,25 @@
+{
+ "threshold": 0.8,
+ "threshold_val_uar": {
+  "0.6": 0.482,
+  "0.7": 0.483,
+  "0.8": 0.489
+ },
+ "fractions": {
+  "f25": {
+   "n_kept": 2,
+   "n_generated": 656,
+   "real_vs_fake_acc": 1.0
+  },
+  "f50": {
+   "n_kept": 112,
+   "n_generated": 1311,
+   "real_vs_fake_acc": 1.0
+  },
+  "f100": {
+   "n_kept": 273,
+   "n_generated": 2622,
+   "real_vs_fake_acc": 1.0
+  }
+ }
+}

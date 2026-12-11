@@ -1,0 +1,6 @@
+{
+ "top2": [
+  "crnn_gru",
+  "crnn_lstm"
+ ]
+}

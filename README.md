@@ -78,10 +78,20 @@ The same folder has steps for a free Hugging Face Docker Space.
 
 ## Results
 
-See [`RESULTS.md`](RESULTS.md). The Kaggle run fills it automatically. It holds Table 1 (baseline),
-Table 2 (UAR mean ± std for every model, fraction and condition on CREMA-D test and RAVDESS),
-Table 3 (per-emotion recall change at 25% data), the chosen filter threshold, the share of GAN
-samples kept, the real-vs-fake check, the RAVDESS energy-confusion counts and all figures.
+Full tables and findings: [`RESULTS.md`](RESULTS.md). Headline numbers (UAR, mean of 3 seeds):
+
+- Baseline at 100% data: CRNN-GRU 67.6, CRNN-LSTM 66.1, Transformer 60.9, CNN 57.5, MLP 42.3 (CREMA-D test).
+- Best configuration: CRNN-GRU + augmentation + filtered GAN data at 100%, 67.8 ± 2.1.
+- Filtered beats unfiltered GAN data by at least 1 point for CRNN-GRU at 50% (+2.3) and 100% (+1.4),
+  but **not at 25%**, where the 0.8 threshold kept only 2 of 656 GAN samples. Filtering mainly
+  protects RAVDESS performance, which unfiltered GAN data lowers.
+- A real-vs-synthetic classifier spotted GAN samples 100% of the time: generator quality is the bottleneck.
+- Cross-corpus: about 60% on unseen CREMA-D actors vs about 30% on RAVDESS.
+
+The Kaggle run fills it automatically. (This run's grid results were recovered from the notebook
+log with `python -m resona.final_results resona.ipynb`, because the session ended before
+`runs.csv` was saved. Per-emotion recall for the grid runs was lost, so Table 3 and the RAVDESS
+energy-confusion counts are missing from this run; the code produces them on a complete run.)
 
 ## Run locally (tests on fake data)
 

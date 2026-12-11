@@ -29,6 +29,12 @@ QNN NPU, then ONNX Runtime CPU, then PyTorch CPU). For the Grad-CAM panel also r
 
 The page is tiny, so even on CPU a prediction takes well under a second.
 
+**Calibration.** The model was trained on clean studio recordings at fixed levels. The server
+therefore scales each recording to the training set's average loudness, ignores windows that are
+mostly silence, and answers "No voice detected" for near-silent input. The browser's noise
+suppression is on. Speak (rather than sing) close to the mic in a quiet room: the model listens to
+tone of voice, not to the words, and acted speech is all it has heard.
+
 ## Deploy to a Hugging Face Docker Space (free)
 
 1. Sign in at https://huggingface.co, then **New → Space**. Pick a name, choose

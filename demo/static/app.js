@@ -71,7 +71,7 @@ async function start() {
   $("error").textContent = "";
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
   } catch (e) {
     $("error").textContent = "Microphone access was blocked. Allow it in the browser and try again.";
     return;

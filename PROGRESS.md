@@ -19,7 +19,11 @@
   real one cannot load. No effect on Kaggle.
 - Local tests: `python -m pytest -q tests` (fake CREMA-D/RAVDESS wavs, FAST_DEBUG).
 
-## Next (needs you)
+## Kaggle run (2026-12-10, T4, 6.0 h): done
+- Outputs unzipped; export/ copied to demo/model/; demo serves the real CNN (ONNX Runtime CPU).
+- runs.csv was not saved by the session; 72 grid runs recovered from the notebook log (`resona/final_results.py`). Per-emotion grid data lost: no Table 3 / energy confusion.
+
+## Old next steps (done)
 1. Run `notebooks/resona_kaggle.ipynb` on Kaggle (see README "Run the experiments on Kaggle").
 2. Unzip `resona_outputs.zip` into the repo root (fills RESULTS.md, results/, export/), commit RESULTS.md and results/.
 3. Copy `export/*` into `demo/model/` and run the demo.

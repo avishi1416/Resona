@@ -50,3 +50,21 @@ def test_predict_endpoint(tmp_path):
     assert client.post("/predict", content=b"junk").status_code == 400
     assert client.post("/predict", content=_wav(2.0, sr=44100)).status_code == 400
     assert client.post("/predict", content=_wav(31.0)).status_code in (400, 413)
+
+
+def test_calibration_volume_and_silence(tmp_path):
+    """Same speech at different volumes -> same answer; silence -> 422 'no voice' instead of a guess."""
+    from fastapi import HTTPException
+    from demo.make_dummy_model import make
+    from demo.server import Model
+    m = Model(make(tmp_path))
+    t = np.arange(16000 * 5) / 16000
+    y = (0.3 * np.sin(2 * np.pi * 220 * t) * (1 + np.sin(2 * np.pi * 3 * t))).astype(np.float32)
+    a, _, _ = m.predict(y)
+    b, _, _ = m.predict(y * 0.1)
+    assert np.allclose(a, b, atol=1e-3)
+    _, n, _ = m.predict(np.concatenate([y, np.zeros(16000 * 6, np.float32)]))  # pauses are dropped
+    assert n == 2
+    with pytest.raises(HTTPException) as e:
+        m.predict(np.zeros(16000 * 5, np.float32))
+    assert e.value.status_code == 422
